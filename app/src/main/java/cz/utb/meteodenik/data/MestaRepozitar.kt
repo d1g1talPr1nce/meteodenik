@@ -7,18 +7,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/** Jediný zdroj pravdy o městech. Zatím jen v paměti, v lekci 11 sem přibude síť. */
+/**
+ * Jediný zdroj pravdy o tom, KTERÁ města sledujeme. Počasí nedrží – to je MeteoRepository.
+ * pridej(nazev) zmizelo: z názvu souřadnice nezjistíme (geokódování = bonus 11.3).
+ */
 object MestaRepozitar {
 
     private val _mesta = MutableStateFlow(UKAZKOVA_MESTA)
     val mesta: StateFlow<List<Mesto>> = _mesta.asStateFlow()
 
-    fun pridej(nazev: String) {
-        _mesta.update { seznam ->
-            val noveId = (seznam.maxOfOrNull { it.id } ?: 0) + 1
-            seznam + Mesto(noveId, nazev, null)
-        }
-    }
+    fun podleId(id: Int): Mesto? = _mesta.value.firstOrNull { it.id == id }
 
     fun smaz(id: Int) {
         _mesta.update { seznam -> seznam.filterNot { it.id == id } }

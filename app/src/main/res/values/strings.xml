@@ -28,6 +28,33 @@
     <string name="mesto_teplota_neznama">Teplota zatím neznámá</string>
     <string name="detail_zpet">Zpět</string>
     <string name="detail_nenalezeno">Město s tímto číslem neexistuje. Možná bylo smazáno.</string>
+    <!-- Lekce 11: chyby sítě -->
+    <string name="chyba_bez_pripojeni">Nejste připojeni k internetu. Zkontrolujte Wi-Fi nebo mobilní data.</string>
+    <string name="chyba_server_neodpovida">Server meteoslužby neodpovídá. Zkuste to za chvíli.</string>
+    <string name="chyba_prilis_mnoho_dotazu">Příliš mnoho dotazů. Počkejte minutu a zkuste to znovu.</string>
+    <string name="chyba_pozadavku">Aplikace poslala neplatný dotaz. Pokud to trvá, aktualizujte ji.</string>
+    <string name="chyba_serveru">Meteoslužba má potíže. Zkuste to později.</string>
+    <string name="chyba_neplatna_odpoved">Meteoslužba poslala data, kterým aplikace nerozumí.</string>
+    <string name="chyba_jina_site">Spojení se nepodařilo. Zkuste to znovu.</string>
+    <string name="akce_zkusit_znovu">Zkusit znovu</string>
+    <string name="akce_obnovit">Obnovit</string>
+
+    <!-- Lekce 11: stav počasí (WMO) -->
+    <string name="pocasi_jasno">Jasno</string>
+    <string name="pocasi_polojasno">Polojasno</string>
+    <string name="pocasi_zatazeno">Zataženo</string>
+    <string name="pocasi_mlha">Mlha</string>
+    <string name="pocasi_mrholeni">Mrholení</string>
+    <string name="pocasi_dest">Déšť</string>
+    <string name="pocasi_snezeni">Sněžení</string>
+    <string name="pocasi_prehanky">Přeháňky</string>
+    <string name="pocasi_bourka">Bouřka</string>
+    <string name="pocasi_nezname">Neznámé počasí</string>
+
+    <!-- Lekce 11: detail -->
+    <string name="detail_vlhkost">Vlhkost: %1$d %%</string>
+    <string name="detail_vitr">Vítr: %1$.1f km/h</string>
+    <string name="detail_cas_mereni">Změřeno: %1$s</string>
 
     <plurals name="mesta_pocet">
         <item quantity="one">Sledujete %1$d město</item>

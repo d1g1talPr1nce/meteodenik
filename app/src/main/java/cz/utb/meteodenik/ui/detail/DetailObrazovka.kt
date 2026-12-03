@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -22,9 +23,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.MeteoZaznam
+import cz.utb.meteodenik.model.StavPocasi
+import cz.utb.meteodenik.ui.textRes
 import cz.utb.meteodenik.ui.theme.MetoDenikTheme
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
-// STAVOVÁ obálka – zná ViewModel. O navigaci neví nic, dostane jen lambdu onZpet.
 @Composable
 fun DetailObrazovka(
     onZpet: () -> Unit,
@@ -32,14 +38,15 @@ fun DetailObrazovka(
     vm: DetailViewModel = viewModel()
 ) {
     val mesto by vm.mesto.collectAsStateWithLifecycle()
-    DetailObsah(mesto = mesto, onZpet = onZpet, modifier = modifier)
+    val pocasi by vm.pocasi.collectAsStateWithLifecycle()
+    DetailObsah(mesto = mesto, pocasi = pocasi, onZpet = onZpet, modifier = modifier)
 }
 
-// BEZSTAVOVÝ obsah – dostane město (nebo null) a lambdu.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailObsah(
     mesto: Mesto?,
+    pocasi: MeteoZaznam?,
     onZpet: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -67,14 +74,33 @@ fun DetailObsah(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(Modifier.height(8.dp))
-                if (mesto.teplota != null) {
+
+                if (pocasi != null) {
                     Text(
-                        text = stringResource(R.string.teplota_format, mesto.teplota),
+                        text = stringResource(R.string.teplota_format, pocasi.teplotaC),
                         style = MaterialTheme.typography.displaySmall
                     )
                     Text(
-                        text = stringResource(R.string.detail_souhrn, mesto.nazev, mesto.teplota),
+                        text = stringResource(pocasi.stav.textRes()),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        text = stringResource(R.string.detail_vlhkost, pocasi.vlhkostProcent),
                         style = MaterialTheme.typography.bodyLarge
+                    )
+                    Text(
+                        text = stringResource(R.string.detail_vitr, pocasi.rychlostVetruKmH),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    // Formát data podle jazyka zařízení (cs: 3. 12. 2026 21:15, en: 12/3/26, 9:15 PM).
+                    val casText = remember(pocasi.cas) {
+                        pocasi.cas.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
+                    }
+                    Text(
+                        text = stringResource(R.string.detail_cas_mereni, casText),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
                     Text(
@@ -93,16 +119,30 @@ fun DetailObsah(
     }
 }
 
+private val NAHLED_MESTO = Mesto(1, "Zlín", 49.2265, 17.6683)
+private val NAHLED_POCASI = MeteoZaznam(
+    cas = LocalDateTime.of(2026, 12, 3, 21, 15),
+    teplotaC = -3.5,
+    vlhkostProcent = 89,
+    rychlostVetruKmH = 2.3,
+    stav = StavPocasi.ZATAZENO
+)
+
 @Preview(name = "Detail – světlý", showSystemUi = true)
 @Preview(name = "Detail – tmavý", showSystemUi = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun DetailObsahPreview() {
-    MetoDenikTheme { DetailObsah(mesto = Mesto(1, "Zlín", 21.4), onZpet = {}) }
+    MetoDenikTheme { DetailObsah(mesto = NAHLED_MESTO, pocasi = NAHLED_POCASI, onZpet = {}) }
+}
+
+@Preview(name = "Detail – bez počasí", showSystemUi = true)
+@Composable
+private fun DetailBezPocasiPreview() {
+    MetoDenikTheme { DetailObsah(mesto = NAHLED_MESTO, pocasi = null, onZpet = {}) }
 }
 
 @Preview(name = "Detail – neexistuje", showSystemUi = true)
 @Composable
 private fun DetailObsahNenalezenoPreview() {
-    MetoDenikTheme { DetailObsah(mesto = null, onZpet = {}) }
+    MetoDenikTheme { DetailObsah(mesto = null, pocasi = null, onZpet = {}) }
 }
-

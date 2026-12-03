@@ -31,6 +31,34 @@
     <string name="detail_zpet">Back</string>
     <string name="detail_nenalezeno">This city does not exist. It may have been deleted.</string>
 
+    <!-- Lesson 11: network errors -->
+    <string name="chyba_bez_pripojeni">You are offline. Check Wi-Fi or mobile data.</string>
+    <string name="chyba_server_neodpovida">The weather service is not responding. Try again in a moment.</string>
+    <string name="chyba_prilis_mnoho_dotazu">Too many requests. Wait a minute and try again.</string>
+    <string name="chyba_pozadavku">The app sent an invalid request. If this persists, update the app.</string>
+    <string name="chyba_serveru">The weather service is having trouble. Try again later.</string>
+    <string name="chyba_neplatna_odpoved">The weather service sent data the app does not understand.</string>
+    <string name="chyba_jina_site">Connection failed. Try again.</string>
+    <string name="akce_zkusit_znovu">Try again</string>
+    <string name="akce_obnovit">Refresh</string>
+
+    <!-- Lesson 11: weather state (WMO) -->
+    <string name="pocasi_jasno">Clear</string>
+    <string name="pocasi_polojasno">Partly cloudy</string>
+    <string name="pocasi_zatazeno">Overcast</string>
+    <string name="pocasi_mlha">Fog</string>
+    <string name="pocasi_mrholeni">Drizzle</string>
+    <string name="pocasi_dest">Rain</string>
+    <string name="pocasi_snezeni">Snow</string>
+    <string name="pocasi_prehanky">Showers</string>
+    <string name="pocasi_bourka">Thunderstorm</string>
+    <string name="pocasi_nezname">Unknown weather</string>
+
+    <!-- Lesson 11: detail -->
+    <string name="detail_vlhkost">Humidity: %1$d %%</string>
+    <string name="detail_vitr">Wind: %1$.1f km/h</string>
+    <string name="detail_cas_mereni">Measured: %1$s</string>
+
     <plurals name="mesta_pocet">
         <item quantity="one">Tracking %1$d city</item>
         <item quantity="other">Tracking %1$d cities</item>

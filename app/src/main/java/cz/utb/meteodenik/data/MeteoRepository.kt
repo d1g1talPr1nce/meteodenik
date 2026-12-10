@@ -1,52 +1,78 @@
 package cz.utb.meteodenik.data
 
+import cz.utb.meteodenik.data.local.MestoDao
+import cz.utb.meteodenik.data.local.MestoEntity
+import cz.utb.meteodenik.data.local.toDomain
+import cz.utb.meteodenik.data.local.toEntity
+import cz.utb.meteodenik.data.remote.GeoApi
 import cz.utb.meteodenik.data.remote.MeteoApi
-import cz.utb.meteodenik.data.remote.Sit
 import cz.utb.meteodenik.data.remote.toDomain
-import cz.utb.meteodenik.model.Mesto
-import cz.utb.meteodenik.model.MeteoZaznam
-import java.util.concurrent.ConcurrentHashMap
+import cz.utb.meteodenik.model.MestoSPocasim
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
 
-/** ViewModel zná jen tohle rozhraní. Neví, jestli data jdou ze sítě, z cache, nebo (lekce 12) z databáze. */
-interface MeteoRepository {
-    suspend fun aktualniPocasi(mesto: Mesto, vynutitObnovu: Boolean = false): VysledekSite<MeteoZaznam>
+/** Výsledek přidání města – čtyři situace, každá znamená pro uživatele něco jiného. */
+sealed interface VysledekPridani {
+    data object Pridano : VysledekPridani
+    data object UzExistuje : VysledekPridani
+    data object Nenalezeno : VysledekPridani
+    data class Selhani(val duvod: DuvodSelhani) : VysledekPridani
 }
 
-class MeteoRepositoryImpl(
-    private val meteoApi: MeteoApi = Sit.meteoApi
+/**
+ * Offline-first: ČTENÍ jde jen z databáze, SÍŤ do databáze jen zapisuje.
+ * ViewModel zná jen tohle rozhraní – ne Room, ne Retrofit.
+ */
+interface MeteoRepository {
+    /** Živý proud z Roomu. Nikdy nevolá síť. */
+    fun sledujMesta(): Flow<List<MestoSPocasim>>
+
+    /** Stáhne počasí a zapíše ho do databáze. Data NEVRACÍ – jen případný důvod selhání. */
+    suspend fun obnovPocasi(): DuvodSelhani?
+
+    suspend fun pridejMesto(nazev: String): VysledekPridani
+
+    suspend fun smazMesto(id: Int)
+}
+
+class MeteoRepositoryImpl @Inject constructor(
+    private val dao: MestoDao,
+    private val meteoApi: MeteoApi,
+    private val geoApi: GeoApi
 ) : MeteoRepository {
 
-    private data class ZaznamVCache(val zaznam: MeteoZaznam, val stazenoV: Long)
+    override fun sledujMesta(): Flow<List<MestoSPocasim>> =
+        dao.sledujMesta().map { radky -> radky.map { it.toDomain() } }
 
-    private val cache = ConcurrentHashMap<Int, ZaznamVCache>()
-
-    override suspend fun aktualniPocasi(
-        mesto: Mesto,
-        vynutitObnovu: Boolean
-    ): VysledekSite<MeteoZaznam> {
-        val ulozene = cache[mesto.id]
-        val jeSvezi = ulozene != null &&
-                System.currentTimeMillis() - ulozene.stazenoV < PLATNOST_CACHE_MS
-
-        if (!vynutitObnovu && ulozene != null && jeSvezi) {
-            return VysledekSite.Uspech(ulozene.zaznam)
+    override suspend fun obnovPocasi(): DuvodSelhani? {
+        var prvniChyba: DuvodSelhani? = null
+        for (mesto in dao.nactiMesta()) {
+            val vysledek = bezpecneVolani {
+                meteoApi.aktualniPocasi(sirka = mesto.sirka, delka = mesto.delka).toDomain()
+            }
+            when (vysledek) {
+                // Zapisujeme JEN při úspěchu – chyba sítě nesmí smazat poslední známá data.
+                is VysledekSite.Uspech -> dao.aktualizujMesto(mesto.copy(pocasi = vysledek.data.toEntity()))
+                is VysledekSite.Selhani -> if (prvniChyba == null) prvniChyba = vysledek.duvod
+            }
         }
-
-        val vysledek = bezpecneVolani {
-            meteoApi.aktualniPocasi(sirka = mesto.sirka, delka = mesto.delka).toDomain()
-        }
-        if (vysledek is VysledekSite.Uspech) {
-            cache[mesto.id] = ZaznamVCache(vysledek.data, System.currentTimeMillis())
-        }
-        return vysledek
+        return prvniChyba
     }
 
-    private companion object {
-        const val PLATNOST_CACHE_MS = 10 * 60 * 1000L   // 10 minut
+    override suspend fun pridejMesto(nazev: String): VysledekPridani {
+        val hledani = bezpecneVolani { geoApi.najdiMesto(nazev).results.firstOrNull() }
+        val misto = when (hledani) {
+            is VysledekSite.Selhani -> return VysledekPridani.Selhani(hledani.duvod)
+            is VysledekSite.Uspech -> hledani.data ?: return VysledekPridani.Nenalezeno
+        }
+        val noveId = dao.vlozMesto(
+            MestoEntity(nazev = misto.name, sirka = misto.latitude, delka = misto.longitude)
+        )
+        return if (noveId == -1L) VysledekPridani.UzExistuje else VysledekPridani.Pridano
     }
-}
 
-/** Dočasné místo, odkud si ViewModely berou Repository. V lekci 12 to udělá Hilt. */
-object Repozitare {
-    val meteo: MeteoRepository by lazy { MeteoRepositoryImpl() }
+    override suspend fun smazMesto(id: Int) {
+        dao.smazMesto(id)
+    }
 }

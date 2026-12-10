@@ -2,12 +2,14 @@ package cz.utb.meteodenik
 
 import android.os.Bundle
 import android.util.Log
+import dagger.hilt.android.AndroidEntryPoint
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import cz.utb.meteodenik.navigace.MeteoDenikNavHost
 import cz.utb.meteodenik.ui.theme.MetoDenikTheme
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {

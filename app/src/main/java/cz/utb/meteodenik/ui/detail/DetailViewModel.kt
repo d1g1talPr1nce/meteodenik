@@ -4,46 +4,36 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import cz.utb.meteodenik.data.MestaRepozitar
 import cz.utb.meteodenik.data.MeteoRepository
-import cz.utb.meteodenik.data.Repozitare
-import cz.utb.meteodenik.data.VysledekSite
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.navigace.Detail
-import kotlinx.coroutines.flow.MutableStateFlow
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class DetailViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
+data class DetailUiState(
+    val nacteno: Boolean = false,
+    val mesto: Mesto? = null,              // null po načtení = město neexistuje (smazáno)
+    val pocasi: MeteoZaznam? = null        // null = měření zatím není
+)
+
+@HiltViewModel
+class DetailViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,    // Hilt dodá sám – s argumenty navigace
+    repository: MeteoRepository
+) : ViewModel() {
 
     private val mestoId: Int = savedStateHandle.toRoute<Detail>().mestoId
-    private val repository: MeteoRepository = Repozitare.meteo
 
-    /** null = město s tímto id neexistuje (např. bylo smazáno). */
-    val mesto: StateFlow<Mesto?> = MestaRepozitar.mesta
-        .map { seznam -> seznam.firstOrNull { it.id == mestoId } }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = MestaRepozitar.podleId(mestoId)
-        )
-
-    private val _pocasi = MutableStateFlow<MeteoZaznam?>(null)
-    val pocasi: StateFlow<MeteoZaznam?> = _pocasi.asStateFlow()
-
-    init {
-        val m = MestaRepozitar.podleId(mestoId)
-        if (m != null) {
-            viewModelScope.launch {
-                // Seznam už počasí stáhl → Repository odpoví z cache, žádný 4. požadavek.
-                val v = repository.aktualniPocasi(m)
-                if (v is VysledekSite.Uspech) _pocasi.value = v.data
-            }
+    // Čteme z databáze – žádná síť. Detail ukáže poslední uložené měření i offline.
+    val stav: StateFlow<DetailUiState> = repository.sledujMesta()
+        .map { seznam ->
+            val radek = seznam.firstOrNull { it.mesto.id == mestoId }
+            DetailUiState(nacteno = true, mesto = radek?.mesto, pocasi = radek?.pocasi)
         }
-    }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailUiState())
 }

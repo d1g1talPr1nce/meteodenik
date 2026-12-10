@@ -20,7 +20,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MeteoZaznam
@@ -30,18 +29,18 @@ import cz.utb.meteodenik.ui.theme.MetoDenikTheme
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 @Composable
 fun DetailObrazovka(
     onZpet: () -> Unit,
     modifier: Modifier = Modifier,
-    vm: DetailViewModel = viewModel()
+    vm: DetailViewModel = hiltViewModel()
 ) {
-    val mesto by vm.mesto.collectAsStateWithLifecycle()
-    val pocasi by vm.pocasi.collectAsStateWithLifecycle()
-    DetailObsah(mesto = mesto, pocasi = pocasi, onZpet = onZpet, modifier = modifier)
+    val stav by vm.stav.collectAsStateWithLifecycle()
+    if (stav.nacteno) {          // dokud Room neodpoví, neukazuj „město neexistuje“
+        DetailObsah(mesto = stav.mesto, pocasi = stav.pocasi, onZpet = onZpet, modifier = modifier)
+    }
 }
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailObsah(

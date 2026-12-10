@@ -62,6 +62,8 @@
 
     <string name="historie_nacti">Load history</string>
     <string name="historie_chyba">Error: %1$s</string>
+    <string name="historie_naplanovat">Schedule update</string>
+    <string name="historie_stav_ulohy">Task state: %1$s</string>
 
     <plurals name="mesta_pocet">
         <item quantity="one">Tracking %1$d city</item>

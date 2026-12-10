@@ -74,7 +74,10 @@ fun MestaObrazovka(
         onSmazatMesto = vm::smaz,
         onOtevritDetail = { mesto -> onMesto(mesto.id) },
         modifier = modifier,
-        horniObsah = { PolohaKarta() }
+        horniObsah = {
+            PolohaKarta()
+            HistorieSekce()
+        }
     )
 }
 

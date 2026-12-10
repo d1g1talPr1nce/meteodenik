@@ -73,6 +73,9 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.work.runtime.ktx)   // WorkManager + CoroutineWorker
+    implementation(libs.androidx.hilt.work)          // @HiltWorker, HiltWorkerFactory
+    ksp(libs.androidx.hilt.compiler)                 // generátor pro @HiltWorker – přes ksp, ne implementation
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

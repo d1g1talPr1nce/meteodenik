@@ -1,0 +1,85 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "27714e60acb03d21f00f945b8c810bea",
+    "entities": [
+      {
+        "tableName": "mesta",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nazev` TEXT NOT NULL, `sirka` REAL NOT NULL, `delka` REAL NOT NULL, `pocasi_teplota_c` REAL, `pocasi_vlhkost_procent` INTEGER, `pocasi_vitr_kmh` REAL, `pocasi_stav` TEXT, `pocasi_zmereno` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nazev",
+            "columnName": "nazev",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sirka",
+            "columnName": "sirka",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "delka",
+            "columnName": "delka",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pocasi.teplotaC",
+            "columnName": "pocasi_teplota_c",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "pocasi.vlhkostProcent",
+            "columnName": "pocasi_vlhkost_procent",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "pocasi.rychlostVetruKmH",
+            "columnName": "pocasi_vitr_kmh",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "pocasi.stav",
+            "columnName": "pocasi_stav",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pocasi.zmereno",
+            "columnName": "pocasi_zmereno",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_mesta_nazev",
+            "unique": true,
+            "columnNames": [
+              "nazev"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_mesta_nazev` ON `${TABLE_NAME}` (`nazev`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '27714e60acb03d21f00f945b8c810bea')"
+    ]
+  }
+}

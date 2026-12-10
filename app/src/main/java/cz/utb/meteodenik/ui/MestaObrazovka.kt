@@ -19,12 +19,16 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -34,14 +38,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.MestoSPocasim
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.StavPocasi
-import cz.utb.meteodenik.model.UKAZKOVA_MESTA
 import cz.utb.meteodenik.ui.theme.MetoDenikTheme
 import java.time.LocalDateTime
 
@@ -51,14 +55,22 @@ import java.time.LocalDateTime
 fun MestaObrazovka(
     onMesto: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    vm: MestaViewModel = viewModel()
+    vm: MestaViewModel = hiltViewModel()          // Hilt vyrobí VM i s Repository
 ) {
     val stav by vm.stav.collectAsStateWithLifecycle()
 
+    // Rozepsaný text je stav ovládacího prvku, ne data – rememberSaveable (lekce 08).
+    var novyNazev by rememberSaveable { mutableStateOf("") }
+
     MestaObsah(
         stav = stav,
-        onObnovit = { vm.obnov(vynutit = true) },   // gesto uživatele → obejít cache
-        onZkusitZnovu = { vm.obnov() },              // po chybě stačí dotáhnout, co chybí
+        novyNazev = novyNazev,
+        onNovyNazevChange = {
+            novyNazev = it
+            vm.zrusChybuPridani()
+        },
+        onPridatMesto = { vm.pridej(novyNazev) { novyNazev = "" } },
+        onObnovit = vm::obnov,
         onSmazatMesto = vm::smaz,
         onOtevritDetail = { mesto -> onMesto(mesto.id) },
         modifier = modifier,
@@ -73,8 +85,10 @@ fun MestaObrazovka(
 @Composable
 fun MestaObsah(
     stav: MestaUiState,
+    novyNazev: String,
+    onNovyNazevChange: (String) -> Unit,
+    onPridatMesto: () -> Unit,
     onObnovit: () -> Unit,
-    onZkusitZnovu: () -> Unit,
     onSmazatMesto: (Int) -> Unit,
     onOtevritDetail: (Mesto) -> Unit,
     modifier: Modifier = Modifier,
@@ -105,9 +119,7 @@ fun MestaObsah(
                 .fillMaxSize()
                 .padding(odsazeni)
         ) {
-            // STAV 1 – načítání: tenký pruh NAD obsahem; data pod ním zůstávají vidět.
-            // Spacer stejné výšky (4 dp), aby obsah při zapnutí pruhu neposkočil.
-            if (stav.nacitaSe) {
+            if (stav.nacitaSe || stav.pridavaSe) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             } else {
                 Spacer(Modifier.height(4.dp))
@@ -116,10 +128,17 @@ fun MestaObsah(
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                 horniObsah()
 
-                // STAV 2 – chyba: hláška ze strings.xml + cesta ven (Zkusit znovu).
+                PridatMestoRadek(
+                    nazev = novyNazev,
+                    chyba = stav.chybaPridani,
+                    povoleno = !stav.pridavaSe,
+                    onNazevChange = onNovyNazevChange,
+                    onPridat = onPridatMesto
+                )
+
                 val duvod = stav.chyba
                 if (duvod != null) {
-                    ChybaKarta(duvod = duvod, onZkusitZnovu = onZkusitZnovu)
+                    ChybaKarta(duvod = duvod, onZkusitZnovu = onObnovit)
                 }
 
                 Spacer(Modifier.height(8.dp))
@@ -132,13 +151,52 @@ fun MestaObsah(
 
                 Spacer(Modifier.height(8.dp))
 
-                // STAV 3 – data (i stará, když poslední načtení selhalo).
                 MestaSeznam(
+                    nacteno = stav.nacteno,
                     mesta = stav.mesta,
                     onSmazatMesto = onSmazatMesto,
                     onOtevritDetail = onOtevritDetail
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun PridatMestoRadek(
+    nazev: String,
+    chyba: ChybaPridani?,
+    povoleno: Boolean,
+    onNazevChange: (String) -> Unit,
+    onPridat: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top
+    ) {
+        OutlinedTextField(
+            value = nazev,
+            onValueChange = onNazevChange,
+            label = { Text(stringResource(R.string.mesta_novy_nazev)) },
+            singleLine = true,
+            isError = chyba != null,
+            supportingText = when (chyba) {
+                ChybaPridani.UZ_EXISTUJE -> { { Text(stringResource(R.string.mesto_duplikat)) } }
+                ChybaPridani.NENALEZENO -> { { Text(stringResource(R.string.mesto_nenalezeno)) } }
+                null -> null
+            },
+            modifier = Modifier.weight(1f)
+        )
+
+        Spacer(Modifier.width(8.dp))
+
+        Button(
+            onClick = onPridat,
+            enabled = povoleno && nazev.isNotBlank(),
+            modifier = Modifier.padding(top = 8.dp)
+        ) {
+            Text(stringResource(R.string.mesta_pridat))
         }
     }
 }
@@ -177,11 +235,13 @@ fun ChybaKarta(
 
 @Composable
 fun MestaSeznam(
+    nacteno: Boolean,
     mesta: List<MestoSPocasim>,
     onSmazatMesto: (Int) -> Unit,
     onOtevritDetail: (Mesto) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    if (!nacteno) return                  // databáze ještě neodpověděla – nic neukazovat
     if (mesta.isEmpty()) {
         Text(
             text = stringResource(R.string.mesta_prazdny),
@@ -256,10 +316,10 @@ fun MestoKarta(
 }
 
 
-// NÁHLEDY – každý ze tří stavů zvlášť, bez sítě
+// NÁHLEDY – data jen tady, v aplikaci jsou z databáze
 
 private val NAHLED_ZAZNAM = MeteoZaznam(
-    cas = LocalDateTime.of(2026, 12, 3, 21, 15),
+    cas = LocalDateTime.of(2026, 12, 10, 19, 45),
     teplotaC = -3.5,
     vlhkostProcent = 89,
     rychlostVetruKmH = 2.3,
@@ -267,18 +327,20 @@ private val NAHLED_ZAZNAM = MeteoZaznam(
 )
 
 private val NAHLED_MESTA = listOf(
-    MestoSPocasim(UKAZKOVA_MESTA[0], NAHLED_ZAZNAM),
-    MestoSPocasim(UKAZKOVA_MESTA[1], NAHLED_ZAZNAM.copy(teplotaC = -1.2, stav = StavPocasi.SNEZENI)),
-    MestoSPocasim(UKAZKOVA_MESTA[2])   // bez dat
+    MestoSPocasim(Mesto(1, "Zlín", 49.2265, 17.6683), NAHLED_ZAZNAM),
+    MestoSPocasim(Mesto(2, "Brno", 49.1951, 16.6068), NAHLED_ZAZNAM.copy(teplotaC = -1.2, stav = StavPocasi.SNEZENI)),
+    MestoSPocasim(Mesto(3, "Ostrava", 49.8209, 18.2625))
 )
 
 @Composable
-private fun NahledObsahu(stav: MestaUiState) {
+private fun NahledObsahu(stav: MestaUiState, novyNazev: String = "") {
     MetoDenikTheme {
         MestaObsah(
             stav = stav,
+            novyNazev = novyNazev,
+            onNovyNazevChange = {},
+            onPridatMesto = {},
             onObnovit = {},
-            onZkusitZnovu = {},
             onSmazatMesto = {},
             onOtevritDetail = {}
         )
@@ -288,17 +350,21 @@ private fun NahledObsahu(stav: MestaUiState) {
 @Preview(name = "Data – světlý", showSystemUi = true)
 @Preview(name = "Data – tmavý", showSystemUi = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun MestaDataPreview() = NahledObsahu(MestaUiState(mesta = NAHLED_MESTA))
+private fun MestaDataPreview() = NahledObsahu(MestaUiState(nacteno = true, mesta = NAHLED_MESTA))
 
-@Preview(name = "Načítání nad starými daty", showSystemUi = true)
+@Preview(name = "Offline – stará data + chyba", showSystemUi = true)
 @Composable
-private fun MestaNacitaniPreview() = NahledObsahu(MestaUiState(mesta = NAHLED_MESTA, nacitaSe = true))
+private fun MestaOfflinePreview() =
+    NahledObsahu(MestaUiState(nacteno = true, mesta = NAHLED_MESTA, chyba = DuvodSelhani.BEZ_PRIPOJENI))
 
-@Preview(name = "Chyba nad starými daty", showSystemUi = true)
+@Preview(name = "Duplikát", showSystemUi = true)
 @Composable
-private fun MestaChybaPreview() =
-    NahledObsahu(MestaUiState(mesta = NAHLED_MESTA, chyba = DuvodSelhani.BEZ_PRIPOJENI))
+private fun MestaDuplikatPreview() =
+    NahledObsahu(
+        MestaUiState(nacteno = true, mesta = NAHLED_MESTA, chybaPridani = ChybaPridani.UZ_EXISTUJE),
+        novyNazev = "zlín"
+    )
 
-@Preview(name = "Prázdný seznam", showSystemUi = true)
+@Preview(name = "Prázdná databáze", showSystemUi = true)
 @Composable
-private fun MestaPrazdnyPreview() = NahledObsahu(MestaUiState())
+private fun MestaPrazdnyPreview() = NahledObsahu(MestaUiState(nacteno = true))

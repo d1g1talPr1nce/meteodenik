@@ -5,6 +5,7 @@
     <string name="akce_zmen_text">Record today\'s weather</string>
     <string name="teplota_format">%1$.1f °C</string>
     <string name="mesto_nezname">Unknown city</string>
+    <string name="mesto_nenalezeno">No such city found.</string>
 
     <string name="seznam_titulek">My cities — %1$s</string>
     <string name="detail_souhrn">%1$s currently has %2$.1f °C</string>

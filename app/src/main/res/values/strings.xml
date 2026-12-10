@@ -23,6 +23,7 @@
     <string name="mesta_pridat">Přidat</string>
     <string name="mesta_prazdny">Zatím nemáte žádné město. Přidejte první.</string>
     <string name="mesto_duplikat">Toto město už v seznamu máte.</string>
+    <string name="mesto_nenalezeno">Takové město jsme nenašli.</string>
     <string name="mesto_smazat">Smazat</string>
     <string name="mesto_smazat_popis">Smazat město %1$s</string>
     <string name="mesto_teplota_neznama">Teplota zatím neznámá</string>

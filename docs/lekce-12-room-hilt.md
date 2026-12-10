@@ -28,3 +28,17 @@
 
 ### Database Inspector (Live updates)
 ![Database Inspector](lekce-12-database-inspector.png)
+
+
+
+## Cvičení 12.2: Offline-first
+
+**Princip:** Jediný zdroj pravdy je databáze. UI čte jen `Flow` z Room. Síť (`obnovPocasi()`) databázi pouze aktualizuje, a to jen při úspěchu. Selhání sítě data nesmaže, jen zobrazí chybu.
+
+| Scénář | Výsledek |
+|---|---|
+| Režim letadlo → Stop → Run | města i poslední teploty viditelné, navíc chybová karta „bez připojení“ |
+| Síť zapnuta → Obnovit | chyba zmizí, `pocasi_zmereno` se aktualizuje |
+| Znovu letadlo → Stop → Run | zobrazí se nové hodnoty z posledního úspěšného obnovení |
+
+![Offline start](lekce-12-offline.png)

@@ -57,6 +57,9 @@
     <string name="detail_vitr">Vítr: %1$.1f km/h</string>
     <string name="detail_cas_mereni">Změřeno: %1$s</string>
 
+    <string name="historie_nacti">Načti historii</string>
+    <string name="historie_chyba">Chyba: %1$s</string>
+
     <plurals name="mesta_pocet">
         <item quantity="one">Sledujete %1$d město</item>
         <item quantity="few">Sledujete %1$d města</item>

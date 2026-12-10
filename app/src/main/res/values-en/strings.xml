@@ -60,6 +60,9 @@
     <string name="detail_vitr">Wind: %1$.1f km/h</string>
     <string name="detail_cas_mereni">Measured: %1$s</string>
 
+    <string name="historie_nacti">Load history</string>
+    <string name="historie_chyba">Error: %1$s</string>
+
     <plurals name="mesta_pocet">
         <item quantity="one">Tracking %1$d city</item>
         <item quantity="other">Tracking %1$d cities</item>

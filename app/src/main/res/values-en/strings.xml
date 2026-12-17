@@ -65,6 +65,11 @@
     <string name="historie_naplanovat">Schedule update</string>
     <string name="historie_stav_ulohy">Task state: %1$s</string>
 
+
+    <string name="export_csv_popis">Export cities to CSV and share</string>
+    <string name="export_chooser">Share export</string>
+    <string name="export_selhal">Export failed</string>
+
     <plurals name="mesta_pocet">
         <item quantity="one">Tracking %1$d city</item>
         <item quantity="other">Tracking %1$d cities</item>

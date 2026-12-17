@@ -10,6 +10,7 @@ import cz.utb.meteodenik.data.HistorieZdroj
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CancellationException
+import cz.utb.meteodenik.BuildConfig
 
 @HiltWorker
 class HistorieWorker @AssistedInject constructor(
@@ -23,12 +24,17 @@ class HistorieWorker @AssistedInject constructor(
 
         return try {
             val hodnoty = zdroj.tydenniHistorie(mesto)
-            Log.i(TAG, "Historie pro $mesto: ${hodnoty.size} dnů (pokus ${runAttemptCount + 1})")
+            // Lekce 13, bod 8: název města je osobní údaj – logujeme jen v debug buildu
+            if (BuildConfig.DEBUG) {
+                Log.i(TAG, "Historie pro $mesto: ${hodnoty.size} dnů (pokus ${runAttemptCount + 1})")
+            }
             Result.success(workDataOf(KLIC_POCET_DNU to hodnoty.size))
         } catch (e: CancellationException) {
             throw e                              // WorkManager úlohu zastavil – nespolknout
         } catch (e: Exception) {
-            Log.w(TAG, "Selhání pro $mesto (pokus ${runAttemptCount + 1}): ${e.message}")
+            if (BuildConfig.DEBUG) {
+                Log.w(TAG, "Selhání pro $mesto (pokus ${runAttemptCount + 1}): ${e.message}")
+            }
             if (runAttemptCount < 3) Result.retry() else Result.failure()
         }
     }

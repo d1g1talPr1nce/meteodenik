@@ -8,6 +8,7 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.time.format.DateTimeParseException
 import kotlin.coroutines.cancellation.CancellationException
+import cz.utb.meteodenik.BuildConfig
 
 /** Volání sítě buď uspěje s daty, nebo selže s důvodem. Nic třetího. */
 sealed interface VysledekSite<out T> {
@@ -30,7 +31,10 @@ private const val TAG = "Sit"
 
 /** Zaloguje technickou příčinu (pro vývojáře) a vrátí důvod (pro uživatele). */
 private fun selhani(duvod: DuvodSelhani, e: Throwable): VysledekSite.Selhani {
-    Log.w(TAG, "Selhání $duvod: ${e::class.simpleName}: ${e.message}")
+    // Lekce 13, bod 8: e.message může nést URL se souřadnicemi – v release se nic nevypisuje
+    if (BuildConfig.DEBUG) {
+        Log.w(TAG, "Selhání $duvod: ${e::class.simpleName}: ${e.message}")
+    }
     return VysledekSite.Selhani(duvod)
 }
 

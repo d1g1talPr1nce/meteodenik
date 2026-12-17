@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -6,6 +8,14 @@ plugins {
     alias(libs.plugins.room)
     alias(libs.plugins.hilt)
 }
+
+// Lekce 13.2: tajemství z local.properties (není v Gitu). Chybí-li soubor nebo klíč
+// (typicky čerstvý klon u kolegy), build projde s prázdnou hodnotou – žádná NPE.
+val lokalniVlastnosti = Properties().apply {
+    val soubor = rootProject.file("local.properties")   // kořen projektu, ne app/
+    if (soubor.exists()) soubor.inputStream().use { load(it) }
+}
+val meteoApiKlic: String = lokalniVlastnosti.getProperty("meteoApiKlic", "")
 
 android {
     namespace = "cz.utb.meteodenik"
@@ -21,6 +31,7 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "METEO_API_KLIC", "\"$meteoApiKlic\"")
     }
 
     buildTypes {

@@ -19,7 +19,8 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object SitModul {
-
+    /** Jediný hostitel, kterému smí odejít API klíč (smyšlený – ukázka z lekce 13.2). */
+    private const val HOST_S_KLICEM = "api.example-pocasi.cz"
     private const val URL_PREDPOVED = "https://api.open-meteo.com/"
     private const val URL_GEOKODOVANI = "https://geocoding-api.open-meteo.com/"
 
@@ -36,9 +37,26 @@ object SitModul {
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .apply {
+            // Lekce 13.2: klíč výhradně přes BuildConfig a jen pro hostitele, který ho vydal.
+            // Open-Meteo klíč nechce (s cizí hlavičkou vrací 400), proto ho nedostane.
+            addInterceptor { chain ->
+                val pozadavek = chain.request()
+                if (pozadavek.url.host == HOST_S_KLICEM && BuildConfig.METEO_API_KLIC.isNotBlank()) {
+                    chain.proceed(
+                        pozadavek.newBuilder()
+                            .header("X-Api-Key", BuildConfig.METEO_API_KLIC)
+                            .build()
+                    )
+                } else {
+                    chain.proceed(pozadavek)
+                }
+            }
             if (BuildConfig.DEBUG) {
                 addInterceptor(
-                    HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BODY }
+                    HttpLoggingInterceptor().apply {
+                        level = HttpLoggingInterceptor.Level.BODY
+                        redactHeader("X-Api-Key")   // bod 8: klíč nikdy do Logcatu, ani v debugu
+                    }
                 )
             }
         }

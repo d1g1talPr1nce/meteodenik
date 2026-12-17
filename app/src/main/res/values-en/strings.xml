@@ -70,6 +70,10 @@
     <string name="export_chooser">Share export</string>
     <string name="export_selhal">Export failed</string>
 
+    <string name="provider_vsechna">All cities</string>
+    <string name="provider_mesto2">City #2</string>
+    <string name="provider_neznama">Unknown path</string>
+
     <plurals name="mesta_pocet">
         <item quantity="one">Tracking %1$d city</item>
         <item quantity="other">Tracking %1$d cities</item>

@@ -66,6 +66,10 @@
     <string name="export_chooser">Sdílet export</string>
     <string name="export_selhal">Export se nepodařil</string>
 
+    <string name="provider_vsechna">Všechna města</string>
+    <string name="provider_mesto2">Město č. 2</string>
+    <string name="provider_neznama">Neznámá cesta</string>
+
     <plurals name="mesta_pocet">
         <item quantity="one">Sledujete %1$d město</item>
         <item quantity="few">Sledujete %1$d města</item>

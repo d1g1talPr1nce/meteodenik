@@ -28,4 +28,21 @@ interface MestoDao {
 
     @Query("DELETE FROM mesta WHERE id = :id")
     suspend fun smazMesto(id: Int): Int
+
+    // ── Lekce 10: jen pro MestaProvider ────────────────────────────────────────
+    // Blokující (ne suspend): rozhraní ContentProvideru je synchronní (z roku 2008) –
+    // query() musí vrátit kurzor hned a korutinu v něm není kde spustit. Room jen hlídá,
+    // aby se nevolaly z hlavního vlákna. Mimo provider je nepoužívat.
+
+    @Query("SELECT id, nazev, sirka, delka, pocasi_teplota_c AS teplota FROM mesta ORDER BY id")
+    fun mestaProProvider(): List<MestoProProvider>
+
+    @Query("SELECT id, nazev, sirka, delka, pocasi_teplota_c AS teplota FROM mesta WHERE id = :id")
+    fun mestoProProvider(id: Int): List<MestoProProvider>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    fun vlozMestoBlokujici(mesto: MestoEntity): Long      // -1 = město s tímto názvem už je
+
+    @Query("DELETE FROM mesta WHERE id = :id")
+    fun smazMestoBlokujici(id: Int): Int                  // počet smazaných řádků
 }

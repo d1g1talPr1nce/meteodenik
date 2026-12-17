@@ -77,6 +77,7 @@ fun MestaObrazovka(
         horniObsah = {
             PolohaKarta()
             HistorieSekce()
+            ProviderTestSekce()
         }
     )
 }

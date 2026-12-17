@@ -62,6 +62,14 @@
     <string name="historie_naplanovat">Naplánovat aktualizaci</string>
     <string name="historie_stav_ulohy">Stav úlohy: %1$s</string>
 
+    <string name="export_csv_popis">Exportovat města do CSV a sdílet</string>
+    <string name="export_chooser">Sdílet export</string>
+    <string name="export_selhal">Export se nepodařil</string>
+
+    <string name="provider_vsechna">Všechna města</string>
+    <string name="provider_mesto2">Město č. 2</string>
+    <string name="provider_neznama">Neznámá cesta</string>
+
     <plurals name="mesta_pocet">
         <item quantity="one">Sledujete %1$d město</item>
         <item quantity="few">Sledujete %1$d města</item>

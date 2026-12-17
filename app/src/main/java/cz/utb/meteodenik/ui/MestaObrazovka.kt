@@ -77,6 +77,7 @@ fun MestaObrazovka(
         horniObsah = {
             PolohaKarta()
             HistorieSekce()
+            ProviderTestSekce()
         }
     )
 }
@@ -110,6 +111,7 @@ fun MestaObsah(
                     )
                 },
                 actions = {
+                    TlacitkoExportCsv(mesta = stav.mesta)
                     TextButton(onClick = onObnovit, enabled = !stav.nacitaSe) {
                         Text(stringResource(R.string.akce_obnovit))
                     }
